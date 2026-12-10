@@ -27,6 +27,15 @@ This map is under `/docs/`, so it is **not published**. It is a repository artif
 
 Before a release, run `pub-ready`.
 
+**A release is a tag push.** Pushing `v<version>` runs `.github/workflows/publish.yml`,
+which calls `dart-lang/setup-dart`'s reusable publish workflow (`@v1`) in the GitHub
+environment `pub.dev`. pub.dev accepts it only because the package's Admin tab names this
+repository, the tag pattern `v{{version}}` and that environment, and it accepts automated
+publishing only from a tag push. So the tag goes on the commit to publish, and a hand `pub
+publish` before the tag makes the tag's run fail on a version that already exists. The
+workflow runs `pub publish --dry-run` before it publishes (dart.dev's *Automated
+publishing* page, read 2026-12-10; the workflow's source at `v1`).
+
 **One dependency beyond Flutter**, `flutter_smooth_wheel_scroll`, hosted, with its lower bound at
 the first release carrying what this package relies on: 0.1.5, where a `WheelMotion` compares
 by value (#118), after 0.1.4's layout correction under a glide. Its SDK floor sits below this
@@ -46,7 +55,8 @@ directory, which pub leaves out of the archive without a `.pubignore` rule.
 ## Code
 
 **None.** This territory is manifests and rules: `pubspec.yaml`, `.pubignore`,
-`CHANGELOG.md`, `.github/dependabot.yml`. There is no Dart in it, and the symbol check stands down.
+`CHANGELOG.md`, `.github/dependabot.yml`, `.github/workflows/publish.yml`. There is no Dart
+in it, and the symbol check stands down.
 
 ## Reference behaviour
 
@@ -54,6 +64,7 @@ directory, which pub leaves out of the archive without a `.pubignore` rule.
 archive rules. The relevant reference is pub.dev's own publishing documentation, which
 has never been read into
 [the store](https://github.com/kihyun1998/just_sonner/blob/research/sonner-values/research/sonner-values.md).
+Its *Automated publishing* page was read for the publish workflow (2026-12-10).
 
 ## Cross-cutting invariants
 
@@ -67,8 +78,9 @@ it constrains from outside.
   what a consumer resolves.
 
 ## Known holes / open
-- **No CI.** `.github/` holds only the Dependabot configuration and no workflow, so
-  nothing enforces the formatter, the analyzer, the suite or `pub publish --dry-run` on a
-  change, a Dependabot PR included. Every gate is run by hand.
+- **No CI.** `.github/` holds the Dependabot configuration and the publish workflow,
+  which runs only on a release tag, so nothing enforces the formatter, the analyzer, the
+  suite or `pub publish --dry-run` on a change, a Dependabot PR included. Every gate is
+  run by hand.
 - The platforms claimed are Windows, macOS and Linux; the package builds elsewhere and
   promises nothing there. Nothing checks that claim.
